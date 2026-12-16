@@ -79,6 +79,13 @@ class ClienteTest {
     }
 
     @Test
+    @DisplayName("Builders usan true como estado por defecto")
+    void testBuilderDefaultEstado() {
+        assertTrue(Cliente.builder().build().getEstado());
+        assertTrue(Cuenta.builder().build().getEstado());
+    }
+
+    @Test
     @DisplayName("Prueba de setters individuales")
     void testClienteSetters() {
         Cliente cliente = Cliente.builder().build(); // Inicia con builder vacío
