@@ -48,6 +48,7 @@ public class Cuenta {
 
     @NotNull(message = "El estado no puede ser nulo")
     @Column(nullable = false)
+    @Builder.Default
     private Boolean estado = true; // Por defecto true
 
     // Relación muchos a uno con Cliente

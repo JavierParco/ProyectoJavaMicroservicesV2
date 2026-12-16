@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
@@ -33,6 +34,7 @@ public class Cliente extends Persona {
 
     @NotNull(message = "El estado no puede ser nulo")
     @Column(nullable = false)
+    @Builder.Default
     private Boolean estado = true; // Por defecto true
 
     // Relación uno a muchos con Cuenta
