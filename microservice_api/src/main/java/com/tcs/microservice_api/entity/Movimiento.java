@@ -11,7 +11,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "movimientos")
+@Table(name = "movimientos", indexes = {
+    @Index(name = "idx_movimientos_cuenta_tipo_fecha", columnList = "cuenta_id_fk, tipo_movimiento, fecha")
+})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

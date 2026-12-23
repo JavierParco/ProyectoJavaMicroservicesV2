@@ -318,7 +318,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-La imagen de la API se construye con Java 17 y Maven; la fase de construcción ejecuta `mvn verify`, incluidas las pruebas. Compose inicia PostgreSQL y espera a que pase su healthcheck antes de arrancar la API. El servicio queda disponible en `http://localhost:8082` y PostgreSQL solo es accesible dentro de la red de Compose.
+La imagen de la API se construye con Java 17 y Maven; la fase de construcción ejecuta `mvn verify`, incluidas las pruebas. Compose inicia PostgreSQL y espera a que pase su healthcheck antes de arrancar la API. La API expone readiness mediante Actuator y Compose comprueba ese estado. El servicio queda disponible en `http://localhost:8082` y PostgreSQL solo es accesible dentro de la red de Compose.
 
 Los datos de PostgreSQL se conservan en el volumen `postgres_data` al detener los servicios:
 
