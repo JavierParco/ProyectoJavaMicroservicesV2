@@ -11,6 +11,7 @@ API REST desarrollada con Java y Spring Boot para la gestión bancaria de client
 - [Modelo de datos](#modelo-de-datos)
 - [API REST](#api-rest)
 - [Configuración y ejecución](#configuración-y-ejecución)
+- [Despliegue con Docker Compose](#despliegue-con-docker-compose)
 - [Base de datos](#base-de-datos)
 - [Pruebas con Postman](#pruebas-con-postman)
 - [Pruebas automatizadas](#pruebas-automatizadas)
@@ -258,6 +259,7 @@ GET /reportes?clienteId=JL001&fechaInicio=2025-05-10&fechaFin=2025-05-20
 - JDK 17 o superior.
 - PostgreSQL.
 - Maven 3.9 o superior, opcional si se utiliza el Maven Wrapper incluido.
+- Docker Engine y Docker Compose v2 para el despliegue en contenedores.
 - Git.
 
 ### 1. Crear la base de datos
@@ -270,18 +272,16 @@ CREATE DATABASE microservice_db;
 
 ### 2. Configurar la conexión
 
-Edite `microservice_api/src/main/resources/application.properties` según su entorno:
+La conexión puede configurarse con variables de entorno. Si no se definen, la aplicación conserva los valores locales predeterminados:
 
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/microservice_db
-spring.datasource.username=postgres
-spring.datasource.password=TU_PASSWORD
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/microservice_db
+SPRING_DATASOURCE_USERNAME=postgres
+SPRING_DATASOURCE_PASSWORD=TU_PASSWORD
 
-server.port=8082
-spring.jpa.hibernate.ddl-auto=update
 ```
 
-Para evitar almacenar credenciales locales en el proyecto, se recomienda reemplazar los valores estáticos por variables de entorno o un perfil externo.
+No guardes contraseñas reales en archivos versionados.
 
 ### 3. Ejecutar la aplicación
 
@@ -308,6 +308,31 @@ java -jar target/microservice_api-0.0.1-SNAPSHOT.jar
 ```
 
 La API queda disponible en `http://localhost:8082`.
+
+## Despliegue con Docker Compose
+
+Desde la raíz del repositorio:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+La imagen de la API se construye con Java 17 y Maven; la fase de construcción ejecuta `mvn verify`, incluidas las pruebas. Compose inicia PostgreSQL y espera a que pase su healthcheck antes de arrancar la API. El servicio queda disponible en `http://localhost:8082` y PostgreSQL solo es accesible dentro de la red de Compose.
+
+Los datos de PostgreSQL se conservan en el volumen `postgres_data` al detener los servicios:
+
+```bash
+docker compose down
+```
+
+Para eliminar también la base y todos sus datos de desarrollo:
+
+```bash
+docker compose down -v
+```
+
+`BaseDeDatos.sql` no se ejecuta automáticamente. La API crea o actualiza el esquema de esta base aislada mediante Hibernate. Los valores del `.env.example` son exclusivamente para desarrollo local; cambia la contraseña antes de usar otro entorno.
 
 ## Base de datos
 
@@ -349,9 +374,7 @@ cd microservice_api
 ./mvnw test
 ```
 
-La cobertura actual incluye pruebas de entidad y validación para `Cliente`, así como una prueba de carga del contexto de Spring.
-
-Las pruebas que cargan el contexto pueden requerir una instancia accesible de PostgreSQL y que las tablas estén disponibles o puedan ser creadas por Hibernate.
+La suite incluye pruebas unitarias con Mockito y pruebas de integración MockMvc. Estas últimas usan H2 con el perfil `test`, por lo que no requieren PostgreSQL.
 
 ## Validaciones y manejo de errores
 
@@ -385,9 +408,13 @@ Códigos utilizados:
 ```text
 ProyectoJavaMicroservicesV2/
 ├── BaseDeDatos.sql
+├── compose.yaml
+├── .env.example
 ├── PruebasEndpoints.json
 ├── README.md
 └── microservice_api/
+  ├── Dockerfile
+  ├── .dockerignore
     ├── pom.xml
     ├── mvnw
     ├── mvnw.cmd
