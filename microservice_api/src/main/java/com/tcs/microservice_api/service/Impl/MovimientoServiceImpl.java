@@ -50,7 +50,7 @@ public class MovimientoServiceImpl implements IMovimientoService {
             throw new InvalidInputException("El valor del movimiento debe ser positivo.");
         }
 
-        Cuenta cuenta = cuentaRepository.findByNumeroCuenta(requestDTO.getNumeroCuenta())
+        Cuenta cuenta = cuentaRepository.findByNumeroCuentaForUpdate(requestDTO.getNumeroCuenta())
                 .orElseThrow(() -> {
                     log.warn("Cuenta {} no encontrada para registrar movimiento.", requestDTO.getNumeroCuenta());
                     return new ResourceNotFoundException("Cuenta con número '" + requestDTO.getNumeroCuenta() + "' no encontrada.");
@@ -99,18 +99,14 @@ public class MovimientoServiceImpl implements IMovimientoService {
 
     private BigDecimal calcularTotalDebitadoHoy(Long cuentaId, LocalDate fecha) {
         LocalDateTime inicioDelDia = fecha.atStartOfDay();
-        LocalDateTime finDelDia = fecha.atTime(LocalTime.MAX);
+        LocalDateTime inicioDelSiguienteDia = fecha.plusDays(1).atStartOfDay();
 
-        List<Movimiento> debitosHoy = movimientoRepository.findAll().stream()
-                .filter(m -> m.getCuenta().getId().equals(cuentaId) &&
-                        m.getTipoMovimiento() == TipoMovimiento.DEBITO &&
-                        !m.getFecha().isBefore(inicioDelDia) &&
-                        !m.getFecha().isAfter(finDelDia))
-                .collect(Collectors.toList());
-
-        return debitosHoy.stream()
-                .map(Movimiento::getValor)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return movimientoRepository.sumByCuentaAndTipoAndFechaRange(
+            cuentaId,
+            TipoMovimiento.DEBITO,
+            inicioDelDia,
+            inicioDelSiguienteDia
+        );
     }
 
 

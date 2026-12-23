@@ -77,9 +77,44 @@ class MicroserviceApiApplicationTests {
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.saldoPostMovimiento").value(125.00));
 
+		mockMvc.perform(post("/movimientos")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("""
+							{
+							  "numeroCuenta": "INT-ACC-002",
+							  "tipoMovimiento": "DEBITO",
+							  "valor": 20.00
+							}
+							"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.saldoPostMovimiento").value(105.00));
+
+		mockMvc.perform(post("/movimientos")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("""
+							{
+							  "numeroCuenta": "INT-ACC-002",
+							  "tipoMovimiento": "DEBITO",
+							  "valor": 10.00
+							}
+							"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.saldoPostMovimiento").value(95.00));
+
+		mockMvc.perform(post("/movimientos")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("""
+							{
+							  "numeroCuenta": "INT-ACC-002",
+							  "tipoMovimiento": "DEBITO",
+							  "valor": 980.00
+							}
+							"""))
+				.andExpect(status().isBadRequest());
+
 		mockMvc.perform(get("/cuentas/INT-ACC-002"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.saldoActual").value(125.00));
+				.andExpect(jsonPath("$.saldoActual").value(95.00));
 	}
 
 	@Test
