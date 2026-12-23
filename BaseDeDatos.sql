@@ -1,11 +1,16 @@
 -- Eliminar tablas existentes para evitar problemas de insercion
+DROP TABLE IF EXISTS movimientos CASCADE;
+DROP TABLE IF EXISTS cuentas CASCADE;
+DROP TABLE IF EXISTS clientes CASCADE;
+DROP TABLE IF EXISTS personas CASCADE;
+-- Limpiar nombres singulares usados por versiones anteriores de este script
 DROP TABLE IF EXISTS movimiento CASCADE;
 DROP TABLE IF EXISTS cuenta CASCADE;
 DROP TABLE IF EXISTS cliente CASCADE;
 DROP TABLE IF EXISTS persona CASCADE;
 
--- Tabla Persona
-CREATE TABLE persona (
+-- Tabla Personas
+CREATE TABLE personas (
     id BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(255) NOT NULL,
     genero VARCHAR(50),
@@ -15,9 +20,9 @@ CREATE TABLE persona (
     telefono VARCHAR(20)
 );
 
--- Tabla Cliente (hereda de Persona)
-CREATE TABLE cliente (
-    id BIGINT PRIMARY KEY REFERENCES persona(id) ON DELETE CASCADE, -- Clave primaria y foránea referenciando a personas
+-- Tabla Clientes (hereda de Personas)
+CREATE TABLE clientes (
+    id BIGINT PRIMARY KEY REFERENCES personas(id) ON DELETE CASCADE,
     cliente_id VARCHAR(100) UNIQUE NOT NULL, -- Identificador único de cliente (lógica de negocio)
     contrasena VARCHAR(255) NOT NULL, -- En una aplicación real, esto debería estar hasheado
     estado BOOLEAN NOT NULL DEFAULT TRUE
@@ -26,8 +31,8 @@ CREATE TABLE cliente (
 -- Enum para Tipo de Cuenta (simulado con CHECK constraint o se puede manejar en la aplicación)
 -- CREATE TYPE tipo_cuenta_enum AS ENUM ('AHORRO', 'CORRIENTE');
 
--- Tabla Cuenta
-CREATE TABLE cuenta (
+-- Tabla Cuentas
+CREATE TABLE cuentas (
     id BIGSERIAL PRIMARY KEY,
     numero_cuenta VARCHAR(50) UNIQUE NOT NULL,
     tipo_cuenta VARCHAR(20) NOT NULL CHECK (tipo_cuenta IN ('AHORRO', 'CORRIENTE')), -- 'AHORRO' o 'CORRIENTE'
@@ -37,15 +42,15 @@ CREATE TABLE cuenta (
     cliente_id_fk BIGINT NOT NULL, -- Referencia al ID de la tabla clientes (que es el mismo que personas.id)
     CONSTRAINT fk_cliente
         FOREIGN KEY(cliente_id_fk)
-        REFERENCES cliente(id)
+        REFERENCES clientes(id)
         ON DELETE CASCADE
 );
 
 -- Enum para Tipo de Movimiento (simulado con CHECK constraint o se puede manejar en la aplicación)
 -- CREATE TYPE tipo_movimiento_enum AS ENUM ('DEBITO', 'CREDITO');
 
--- Tabla Movimiento
-CREATE TABLE movimiento (
+-- Tabla Movimientos
+CREATE TABLE movimientos (
     id BIGSERIAL PRIMARY KEY,
     fecha TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     tipo_movimiento VARCHAR(10) NOT NULL CHECK (tipo_movimiento IN ('DEBITO', 'CREDITO')), -- 'DEBITO' o 'CREDITO'
@@ -54,15 +59,15 @@ CREATE TABLE movimiento (
     cuenta_id_fk BIGINT NOT NULL,
     CONSTRAINT fk_cuenta
         FOREIGN KEY(cuenta_id_fk)
-        REFERENCES cuenta(id)
+        REFERENCES cuentas(id)
         ON DELETE CASCADE
 );
 
 -- Índices para mejorar el rendimiento de las búsquedas
-CREATE INDEX idx_cliente_identificacion ON persona(identificacion);
-CREATE INDEX idx_cliente_cliente_id ON cliente(cliente_id);
-CREATE INDEX idx_cuenta_numero_cuenta ON cuenta(numero_cuenta);
-CREATE INDEX idx_movimiento_fecha ON movimiento(fecha);
+CREATE INDEX idx_cliente_identificacion ON personas(identificacion);
+CREATE INDEX idx_cliente_cliente_id ON clientes(cliente_id);
+CREATE INDEX idx_cuenta_numero_cuenta ON cuentas(numero_cuenta);
+CREATE INDEX idx_movimiento_fecha ON movimientos(fecha);
 
 -- Comentarios adicionales:
 -- - `BIGSERIAL` en PostgreSQL es un `BIGINT` autoincremental, ideal para claves primarias.
